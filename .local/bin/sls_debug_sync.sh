@@ -39,15 +39,34 @@ sync_now() {
         --quiet \
         --archive \
         --delete \
-        --include='build*/' \
-        --include='build*/**/' \
-        --include='build*/*.json' \
-        --include='build*/**/*.out' \
-        --include='build*/**/*.map' \
-        --exclude='build*/**' \
+        --exclude='out/build/*/compile_commands.json' \
+        --include='out/build/' \
+        --include='out/build/*/' \
+        --include='out/build/*/*.json' \
+        --include='out/build/*/*.out' \
+        --include='out/build/*/*.map' \
+        --exclude='out/build/*/**/CMakeFiles/' \
+        --include='out/build/*/config/' \
+        --include='out/build/*/config/**/' \
+        --include='out/build/*/config/**/generated/*.c' \
+        --include='out/build/*/config/**/generated/*.h' \
+        --include='out/build/*/config/**/generated/*.cmd' \
+        --exclude='out/**' \
         --exclude='.git/' \
         --exclude='cmake/' \
-        "$SRC/" "$DEST/"
+        "$SRC/" "$DEST/" || return
+    fix_compile_commands
+}
+
+# rsync skips compile_commands.json: it is converted here, with the host paths of pathmap.txt, and written straight
+# to the mirror, so the share never holds the VM paths and the local copy keeps them for clangd.
+fix_compile_commands() {
+    local src_file dest_file
+    while IFS= read -r -d '' src_file; do
+        dest_file="${DEST}${src_file#"${SRC}"}"
+        python3 "${SRC}/.user/fix-compile-commands.py" "${src_file}" \
+            -f "${SRC}/.user/pathmap.txt" -o "${dest_file}" >/dev/null || log "fix-compile-commands failed: ${src_file}"
+    done < <(find "$SRC" -name .git -prune -o -path '*/out/build/*/compile_commands.json' -print0)
 }
 
 mkdir -p "${WATCH_DIRS[@]}"
@@ -66,14 +85,12 @@ while true; do
         fi
 
         [[ "${file}" == *.out ]] || continue
-        [[ "${dir}" =~ ^(.*/build-[^/]+) ]] || continue
+        [[ "${dir}" =~ ^(.*/out/build/[^/]+) ]] || continue
         [[ "${event}" == *CLOSE_WRITE* ]] || continue
 
         build_dir="${BASH_REMATCH[1]}"
         echo "Build dir: ${build_dir}"
 
-        python3 "${SRC}/tools/fix_compile_commands.py" "${build_dir}/compile_commands.json" \
-            -f "${SRC}/.user/pathmap.txt" -o "${build_dir}/compile_commands.json" || log "fix_compile_commands failed"
         sync_now || log "rsync failed"
     done
 
