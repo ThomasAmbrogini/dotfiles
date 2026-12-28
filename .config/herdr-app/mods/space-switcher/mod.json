@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Spaces",
+  "overlay": { "kind": "popup", "at": "top", "offset": 80, "width": 520 },
+  "palette": [{ "title": "Show spaces", "command": "mod.open", "args": { "name": "space-switcher" }, "words": "switch space" }]
+}

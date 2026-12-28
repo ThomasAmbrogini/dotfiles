@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Agents",
+  "overlay": { "kind": "popup", "at": "top", "offset": 80, "width": 520 },
+  "palette": [{ "title": "Show agents", "command": "mod.open", "args": { "name": "agent-switcher" }, "words": "switch agent" }]
+}

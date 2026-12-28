@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "History",
+  "overlay": { "kind": "popup", "at": "top", "width": 1, "height": 1, "frame": "none" },
+  "palette": [{ "title": "Open history in Neovim", "command": "mod.open", "args": { "name": "history" }, "words": "scrollback copy mode" }]
+}
