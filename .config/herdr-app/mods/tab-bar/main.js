@@ -2,7 +2,7 @@
 // ctrl-s 0. Agents' tabs show their icon and state. Click a tab to go there.
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, run, settings, spaces, theme } from "herdr";
+import { nextCommand, panes, run, settings, spaces, theme } from "herdr";
 
 const WORDS = { blocked: "needs you", done: "finished", working: "working", idle: "idle" };
 
@@ -16,6 +16,19 @@ function label(tab, lead) {
 }
 
 export default class TabBar extends View {
+  init(_props, cx) {
+    cx.spawn(async () => {
+      for (;;) if ((await nextCommand()) === "new-tab") this.newTab();
+    });
+  }
+
+  // tab.new goes after the current tab; one made in the background goes last.
+  newTab() {
+    const space = spaces().find((s) => s.active);
+    run("tab.new", { focus: false });
+    if (space) run("tab.select", { index: space.tabs.length + 1 });
+  }
+
   render() {
     const t = theme();
     const all = panes();

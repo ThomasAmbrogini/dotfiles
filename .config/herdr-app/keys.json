@@ -53,7 +53,7 @@
     "ctrl-,": "app.settings",
     "ctrl-s h": "pane.split:right",
     "ctrl-s v": "pane.split:down",
-    "ctrl-s c": "tab.new",
+    "ctrl-s c": "tab-bar.new-tab",
     "ctrl-s x": "pane.close",
     "ctrl-s [": "mod.open:history",
     "ctrl-s 0": "tab.select:1",
